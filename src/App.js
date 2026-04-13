@@ -10,18 +10,19 @@ import Login from "./pages/Login";
 import Admin from "./pages/Admin";
 import AdminOrder from "./pages/AdminOrder";
 import OrderHistory from "./pages/OrderHistory";
+import Footer from "./components/Footer"; // Đã import Footer
 import "./App.css";
 
 function App() {
   const [cart, setCart] = useState([]);
   const [user, setUser] = useState(null);
-  
-  // 1. KHAI BÁO STATE TÌM KIẾM TẠI ĐÂY
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Cấu hình danh sách Admin bằng Email
   const ADMIN_EMAILS = ["admin_moi@gmail.com", "cua_hang_cua_minh@gmail.com"];
 
   useEffect(() => {
+    // Khởi tạo giỏ hàng và người dùng từ bộ nhớ trình duyệt
     const savedCart = localStorage.getItem("cart");
     if (savedCart) setCart(JSON.parse(savedCart));
 
@@ -30,15 +31,20 @@ function App() {
   }, []);
 
   useEffect(() => {
+    // Tự động lưu giỏ hàng mỗi khi có thay đổi
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  const addToCart = (product) => {
-    const exist = cart.find(item => item.id === product.id);
+  const addToCart = (product, quantity = 1) => {
+    const exist = cart.find((item) => item.id === product.id);
     if (exist) {
-      setCart(cart.map(item => item.id === product.id ? { ...item, qty: item.qty + 1 } : item));
+      setCart(
+        cart.map((item) =>
+          item.id === product.id ? { ...exist, qty: exist.qty + quantity } : item
+        )
+      );
     } else {
-      setCart([...cart, { ...product, qty: 1 }]);
+      setCart([...cart, { ...product, qty: quantity }]);
     }
   };
 
@@ -50,42 +56,56 @@ function App() {
     }
   };
 
+  // Hàm kiểm tra quyền Admin bảo mật
+  const checkAdmin = () => {
+    if (!user) return false;
+    return user.role === "admin" || ADMIN_EMAILS.includes(user.email);
+  };
+
   return (
     <GoogleOAuthProvider clientId="1052433859845-pjh5qb6svrn0gfa7gp1spldpbdrvouai.apps.googleusercontent.com">
-      {/* 2. TRUYỀN setSearchTerm VÀO NAVBAR */}
-      <Navbar 
-        cartCount={cart.length} 
-        user={user} 
-        onLogout={handleLogout} 
-        setSearchTerm={setSearchTerm} 
-      />
+      {/* Bao bọc toàn bộ App để quản lý layout tốt hơn */}
+      <div className="d-flex flex-column min-vh-100">
+        
+        <Navbar 
+          cartCount={cart.length} 
+          user={user} 
+          onLogout={handleLogout} 
+          setSearchTerm={setSearchTerm} 
+        />
 
-      <div className="container py-4">
-        <Routes>
-          {/* 3. TRUYỀN searchTerm VÀO PRODUCTLIST ĐỂ LỌC 40 SẢN PHẨM */}
-          <Route 
-            path="/" 
-            element={<ProductList addToCart={addToCart} searchTerm={searchTerm} />} 
-          />
-          
-          <Route path="/product/:id" element={<ProductDetail addToCart={addToCart} />} />
-          <Route path="/cart" element={<Cart cart={cart} setCart={setCart} />} />
-          <Route path="/checkout" element={<Checkout cart={cart} setCart={setCart} />} />
-          <Route path="/login" element={<Login setUser={setUser} />} />
-          <Route path="/order-history" element={<OrderHistory />} />
+        <main className="flex-grow-1">
+          <div className="container py-4">
+            <Routes>
+              <Route 
+                path="/" 
+                element={<ProductList addToCart={addToCart} searchTerm={searchTerm} />} 
+              />
+              <Route path="/product/:id" element={<ProductDetail addToCart={addToCart} />} />
+              
+              {/* Truyền user vào Cart để bắt đăng nhập trước khi thanh toán */}
+              <Route path="/cart" element={<Cart cart={cart} setCart={setCart} user={user} />} />
+              
+              <Route path="/checkout" element={<Checkout cart={cart} setCart={setCart} />} />
+              <Route path="/login" element={<Login setUser={setUser} />} />
+              <Route path="/order-history" element={<OrderHistory />} />
 
-          {/* QUẢN LÝ ĐƠN HÀNG */}
-          <Route 
-            path="/admin-orders" 
-            element={user && user.role === "admin" ? <AdminOrder /> : <Navigate to="/" replace />} 
-          />
+              {/* Bảo vệ các tuyến đường Admin */}
+              <Route 
+                path="/admin-orders" 
+                element={checkAdmin() ? <AdminOrder /> : <Navigate to="/" replace />} 
+              />
 
-          {/* QUẢN LÝ KHO HÀNG */}
-          <Route 
-            path="/admin" 
-            element={user && user.role === "admin" ? <Admin /> : <Navigate to="/" replace />} 
-          />
-        </Routes>
+              <Route 
+                path="/admin" 
+                element={checkAdmin() ? <Admin /> : <Navigate to="/" replace />} 
+              />
+            </Routes>
+          </div>
+        </main>
+
+        {/* Footer 4 cột đã được tích hợp xuống dưới cùng */}
+        <Footer />
       </div>
     </GoogleOAuthProvider>
   );

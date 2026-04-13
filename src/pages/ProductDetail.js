@@ -1,34 +1,78 @@
-import { useParams, useNavigate } from "react-router-dom"; // Thêm useNavigate vào đây
-import { products } from "../data"; 
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { products } from "../data"; // Hoặc lấy từ allProducts nếu dùng localStorage
 
 function ProductDetail({ addToCart }) {
   const { id } = useParams();
-  const navigate = useNavigate(); // Khởi tạo hook để chuyển trang
+  const navigate = useNavigate();
+  const [quantity, setQuantity] = useState(1);
+
+  // Tìm sản phẩm dựa trên ID từ URL
   const product = products.find((p) => p.id === parseInt(id));
-  
-  if (!product) return <h2>Không tìm thấy sản phẩm!</h2>;
+
+  if (!product) {
+    return <div className="container mt-5">Sản phẩm không tồn tại!</div>;
+  }
+
+  const handleIncrease = () => setQuantity(prev => prev + 1);
+  const handleDecrease = () => {
+    if (quantity > 1) setQuantity(prev => prev - 1);
+  };
 
   return (
-    <div className="row mt-5">
-      <div className="col-md-6">
-        <img src={product.image} className="img-fluid" alt={product.name} />
-      </div>
-      <div className="col-md-6">
-        <h1>{product.name}</h1>
-        <h3 className="text-danger">{product.price.toLocaleString()}đ</h3>
-        <p>{product.description}</p>
-        <div className="d-flex gap-2"> {/* Thêm div bọc để các nút nằm cạnh nhau */}
-          <button onClick={() => addToCart(product)} className="btn btn-primary btn-lg">
-            Thêm vào giỏ hàng
-          </button>
-          
-          {/* Nút quay lại trang chủ */}
-          <button onClick={() => navigate("/")} className="btn btn-outline-secondary btn-lg">
-            Quay lại trang chủ
-          </button>
+    <div className="container mt-5">
+      <div className="row bg-white p-4 shadow-sm rounded">
+        <div className="col-md-6 text-center">
+          <img 
+            src={product.image} 
+            alt={product.name} 
+            className="img-fluid" 
+            style={{ maxHeight: "400px", objectFit: "contain" }}
+          />
+        </div>
+        <div className="col-md-6">
+          <small className="text-primary fw-bold text-uppercase">{product.category}</small>
+          <h2 className="fw-bold mb-3">{product.name}</h2>
+          <h3 className="text-danger fw-bold mb-4">
+            {Number(product.price).toLocaleString()}đ
+          </h3>
+          <p className="text-muted mb-4">{product.description}</p>
+
+          <div className="d-flex align-items-center gap-3 mb-4">
+            <span className="fw-bold">Số lượng:</span>
+            <div className="input-group" style={{ width: "130px" }}>
+              <button className="btn btn-outline-secondary" onClick={handleDecrease}>-</button>
+              <input 
+                type="text" 
+                className="form-control text-center bg-white" 
+                value={quantity} 
+                readOnly 
+              />
+              <button className="btn btn-outline-secondary" onClick={handleIncrease}>+</button>
+            </div>
+          </div>
+
+          <div className="d-grid gap-2 d-md-flex">
+            <button 
+              className="btn btn-primary btn-lg px-5"
+              onClick={() => {
+                addToCart(product, quantity);
+                alert(`Đã thêm ${quantity} ${product.name} vào giỏ hàng!`);
+              }}
+            >
+              Thêm vào giỏ hàng
+            </button>
+            <button 
+              className="btn btn-outline-dark btn-lg"
+              onClick={() => navigate(-1)}
+            >
+              Quay lại
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
+
 export default ProductDetail;

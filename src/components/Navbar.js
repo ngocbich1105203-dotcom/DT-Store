@@ -19,23 +19,7 @@ function Navbar({ cartCount, user, onLogout, setSearchTerm }) {
         <Link className="navbar-brand fw-bold" to="/" onClick={() => setSearchTerm && setSearchTerm("")}>
           DT Store
         </Link>
-        
-        {/* Ô TÌM KIẾM - Hiển thị tốt trên máy tính */}
-        <div className="flex-grow-1 mx-lg-5 mx-2 d-none d-md-block">
-          <div className="input-group">
-            <input
-              type="text"
-              className="form-control form-control-sm border-0 shadow-none"
-              placeholder="Bạn tìm iPhone, Macbook... ?"
-              onChange={handleSearch}
-              style={{ borderRadius: "20px 0 0 20px", paddingLeft: "15px" }}
-            />
-            <button className="btn btn-light btn-sm border-0" style={{ borderRadius: "0 20px 20px 0" }}>
-              🔍
-            </button>
-          </div>
-        </div>
-
+      
         <div className="d-flex align-items-center">
           {/* MENU TRA CỨU (Ẩn chữ trên mobile cho gọn) */}
           <Link className="nav-link text-white me-3 d-none d-lg-block" to="/order-history">
@@ -57,7 +41,6 @@ function Navbar({ cartCount, user, onLogout, setSearchTerm }) {
               {/* QUYỀN ADMIN */}
               {user.role === "admin" && (
                 <div className="d-none d-md-flex">
-                  <Link className="btn btn-info btn-sm me-2 text-white" to="/admin-orders">📦 Đơn hàng</Link>
                   <Link className="btn btn-warning btn-sm me-2" to="/admin">⚙️ Kho</Link>
                 </div>
               )}
